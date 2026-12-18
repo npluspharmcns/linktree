@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
-<title>앤플러스팜 CNS</title>
+<title>앤플러스팜 × CNS</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,13 +14,20 @@
 function safeUrl(u){u=(u||'').trim();if(!u)return'';if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(u))u='https://'+u;return/^https?:\/\//i.test(u)?u:''}
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 const root=document.getElementById('root');
-const logo=document.createElement('img');logo.className='logo';logo.src='logo.png';logo.alt='앤플러스팜 CNS';root.append(logo);
+const logos=el('div','logos');[['logo-a.png','앤플러스팜'],['logo-b.png','앤플러스팜 CNS']].forEach(([src,alt])=>{const i=document.createElement('img');i.className='logo';i.src=src;i.alt=alt;logos.append(i);if(src==='logo-a.png'){const x=document.createElement('div');x.className='x';x.textContent='×';logos.append(x)}});root.append(logos);
 fetch('links.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
   if(d.name)document.title=d.name;
   if(d.bio)root.append(el('div','bio',d.bio));
   const links=(d.links||[]).filter(l=>safeUrl(l.url));
   if(!links.length)root.append(el('div','empty','아직 등록된 링크가 없어요.'));
-  links.forEach(l=>{const a=el('a','btn',l.title);a.href=safeUrl(l.url);a.target='_blank';a.rel='noopener noreferrer';if(/카카오/.test(l.title)){const w=el('div','btn-wrap');w.append(a,el('div','bubble','궁금한 점이 있으신가요?\n편하게 온라인 상담으로 문의해 주세요.'));root.append(w)}else root.append(a)});
+  const kakao=links.find(l=>/카카오/.test(l.title));
+  const arrow=()=>el('span','arrow','→');
+  const open=(l,cls)=>{const a=el('a',cls);a.href=safeUrl(l.url);a.target='_blank';a.rel='noopener noreferrer';return a};
+  if(kakao){
+    root.append(el('div','bubble','궁금한 점이 있으신가요?\n편하게 온라인 상담으로 말씀해 주세요.'));
+    const a=open(kakao,'hero');const t=el('span');t.append(el('small','','ONLINE CONSULT'),el('b','',kakao.title));a.append(t,arrow());root.append(a);
+  }
+  links.filter(l=>l!==kakao).forEach(l=>{const a=open(l,'btn');a.append(el('span','',l.title),arrow());root.append(a)});
 }).catch(()=>root.append(el('div','empty','링크를 불러오지 못했어요.')));
 </script>
 </body>
